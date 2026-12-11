@@ -5,3 +5,4 @@ langchain-google-genai
 langchain-anthropic
 langchain-groq
 streamlit
+langchain-ollama
