@@ -8,10 +8,12 @@ from langgraph.checkpoint.memory import MemorySaver
 
 model=ChatGroq(model="openai/gpt-oss-20b")
 search=GoogleSerperAPIWrapper()
+memory=MemorySaver()
 
 agent=create_agent(
     model=model,
     tools=[search.run],
+    checkpointer=memory,
     system_prompt="You are a helpful assistant that can answer questions using Google Search. Use the search tool to find information and provide accurate answers.",
 )
 
@@ -20,5 +22,5 @@ while True:
     if query.lower() in ["exit", "quit"]:
         print("Exiting the agent. Goodbye!")
         break
-    response=agent.invoke({"messages":[{"role":"user","content":query}]    })
+    response=agent.invoke({"messages":[{"role":"user","content":query}]    }, {"configurable":{"thread_id":"1"}})
     print("Agent:", response["messages"][-1].content)
