@@ -46,7 +46,13 @@ CRUD OPERATIONS:
 Table schema: id, title, description, status(pending/in_progress/completed), created_at.
 """
 
-# for tool in tools:
-#     print(f"Tool name: {tool.name}, description: {tool.description}")
+
+agent=create_agent(
+    model=model,
+    tools=tools,
+    checkpointer=memory,
+    system_prompt=system_prompt
+)
+
 
 
