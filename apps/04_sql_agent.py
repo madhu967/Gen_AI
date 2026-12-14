@@ -54,5 +54,11 @@ agent=create_agent(
     system_prompt=system_prompt
 )
 
-
-
+while True:
+    query=input("User: ")
+    response=agent.invoke(
+        {"messages":[{"role":"user","content":query}]},
+        {"configurable":{"thread_id":"1"}},
+    )
+    result=response["messages"][-1].content
+    print("Assistant:", result)
