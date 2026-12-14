@@ -29,7 +29,9 @@ db.run("""
 model=ChatGroq(model="openai/gpt-oss-20b")
 toolkit=SQLDatabaseToolkit(db=db, llm=model)
 tools=toolkit.get_tools()
-memory=InMemorySaver()
+if "memory" not in st.session_state:
+    st.session_state.memory=InMemorySaver()
+memory=st.session_state.memory
 
 system_prompt = """
 You are a task management assistant that interacts with a SQL database containing a 'tasks' table. 
@@ -56,11 +58,28 @@ agent=create_agent(
     system_prompt=system_prompt
 )
 
-while True:
-    query=input("User: ")
-    response=agent.invoke(
-        {"messages":[{"role":"user","content":query}]},
-        {"configurable":{"thread_id":"1"}},
-    )
-    result=response["messages"][-1].content
-    print("Assistant:", result)
+st.title("SQL Task Manager")
+
+if "messages" not in st.session_state:
+    st.session_state.messages=[]
+
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
+
+query=st.chat_input("Ask about your tasks")
+if query:
+    st.session_state.messages.append({"role":"user","content":query})
+    with st.chat_message("user"):
+        st.markdown(query)
+
+    with st.chat_message("assistant"):
+        with st.spinner("Thinking..."):
+            response=agent.invoke(
+                {"messages":[{"role":"user","content":query}]},
+                {"configurable":{"thread_id":"1"}},
+            )
+        result=response["messages"][-1].content
+        st.markdown(result)
+
+    st.session_state.messages.append({"role":"assistant","content":result})
