@@ -14,3 +14,8 @@ from langchain.agents import create_agent
 from langgraph.checkpoint.memory import MemorySaver
 import streamlit as st
 
+
+llm=ChatGroq(model="openai/gpt-oss-20b")
+search=GoogleSerperAPIWrapper()
+tools=[search.run]
+memory=MemorySaver()
