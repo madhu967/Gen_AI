@@ -27,6 +27,8 @@ agent=create_agent(
     system_prompt="You are a helpful assistant that can answer questions using Google Search. Use the search tool to find information and provide accurate answers.",
 )
 
+print(memory)
+
 
 ### Building web Interface
 st.subheader("Quick QnA Bot with Google Search Tool")
@@ -36,12 +38,13 @@ if query:
     st.chat_message("user").markdown(query)
 
     response=agent.invoke(
-    {"messages":[{"role":"user","content":"Who is Pm of India?"}]    }, 
+    {"messages":[{"role":"user","content":query}]    }, 
     {"configurable":{"thread_id":"1"}}
     )
 
     answer=response["messages"][-1].content
     st.chat_message("assistant").markdown(answer)
+
 
 
 
