@@ -19,3 +19,11 @@ llm=ChatGroq(model="openai/gpt-oss-20b")
 search=GoogleSerperAPIWrapper()
 tools=[search.run]
 memory=MemorySaver()
+
+agent=create_agent(
+    model=llm,
+    tools=tools,
+    checkpointer=memory,
+    system_prompt="You are a helpful assistant that can answer questions using Google Search. Use the search tool to find information and provide accurate answers.",
+)
+
