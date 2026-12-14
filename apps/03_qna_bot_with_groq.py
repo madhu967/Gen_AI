@@ -69,6 +69,8 @@ if query:
         st.session_state.history.append({"role":"assistant","content":message})
 
 
+
+
     # answer=response["messages"][-1].content
     # st.chat_message("assistant").markdown(answer)
     # st.session_state.history.append({"role":"assistant","content":answer})
