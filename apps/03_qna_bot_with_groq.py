@@ -27,3 +27,9 @@ agent=create_agent(
     system_prompt="You are a helpful assistant that can answer questions using Google Search. Use the search tool to find information and provide accurate answers.",
 )
 
+response=agent.invoke(
+    {"messages":[{"role":"user","content":"Who is Pm of India?"}]    }, 
+    {"configurable":{"thread_id":"1"}}
+    )
+
+print(response["messages"][-1].content)
