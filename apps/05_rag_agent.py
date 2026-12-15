@@ -24,3 +24,9 @@ embeddings = GoogleGenerativeAIEmbeddings(
     model="gemini-embedding-001"
 )
 
+##creating the vectorstore
+vector_db = InMemoryVectorStore.from_documents(
+    documents=docs, embedding=embeddings
+)
+
+
