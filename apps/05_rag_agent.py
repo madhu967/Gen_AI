@@ -62,6 +62,7 @@ agent=create_agent(
 while True:
     query=input("Enter your query: ")
     if query.lower() in ["exit", "quit"]:
+        print("Exiting the agent. Goodbye!")
         break
     response=agent.invoke({"messages":[{"role":"user","content":query}]},
                           {"configurable":{"thread_id":1}})
