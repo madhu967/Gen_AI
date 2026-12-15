@@ -6,7 +6,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_google_genai import ChatGoogleGenerativeAI,GoogleGenerativeAIEmbeddings
 from langchain_groq import ChatGroq
 from langchain_community.vectorstores import InMemoryVectorStore
-from langchain.agents import creat_agent, create_agent
+from langchain.agents import create_agent, create_agent
 from langchain.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
 
@@ -63,6 +63,7 @@ while True:
     query=input("Enter your query: ")
     if query.lower() in ["exit", "quit"]:
         break
-    response=agent.invoke({"messages":[{"role":"user","content":query}]})
+    response=agent.invoke({"messages":[{"role":"user","content":query}]},
+                          {"configurable":{"thread_id":1}})
     result=response["messages"][-1].content
     print(f"Agent response: {result}")
