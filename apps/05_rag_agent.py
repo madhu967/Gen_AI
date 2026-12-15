@@ -13,6 +13,17 @@ import streamlit as st
 
 ### data in st session
 
+if "document_uploaded" not in st.session_state:
+    st.session_state.document_uploaded = False
+
+if "agent" not in st.session_state:
+    st.session_state.agent = None
+
+if "vector_store" not in st.session_state:
+    st.session_state.vector_store = None
+
+if "messages" not in st.session_state:
+    st.session_state.messages = []
 
 ##loading the documents
 loader=PyPDFLoader("../data/medical_report.pdf")
