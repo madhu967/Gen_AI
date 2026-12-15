@@ -4,6 +4,7 @@ load_dotenv()
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_google_genai import ChatGoogleGenerativeAI,GoogleGenerativeAIEmbeddings
+from langchain_groq import ChatGroq
 from langchain_community.vectorstores import InMemoryVectorStore
 from langchain.agents import creat_agent
 from langchain.tools import tool
@@ -29,4 +30,5 @@ vector_db = InMemoryVectorStore.from_documents(
     documents=docs, embedding=embeddings
 )
 
-
+## creating the agent - tool llm prompt
+llm=ChatGroq(model="openai/gpt-oss-20b")
