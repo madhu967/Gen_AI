@@ -25,61 +25,80 @@ if "vector_store" not in st.session_state:
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-##loading the documents
-loader=PyPDFLoader("../data/medical_report.pdf")
-docs=loader.load()
+
+def process_document(path):
+
+    ##loading the documents
+    loader=PyPDFLoader("../data/medical_report.pdf")
+    docs=loader.load()
 
 
 
-##splitting the documents into chunks
-splitter=RecursiveCharacterTextSplitter(chunk_size=1000,chunk_overlap=200)
-docs=splitter.split_documents(documents=docs)
+    ##splitting the documents into chunks
+    splitter=RecursiveCharacterTextSplitter(chunk_size=1000,chunk_overlap=200)
+    docs=splitter.split_documents(documents=docs)
 
 
-##creating the embeddings
-embeddings = GoogleGenerativeAIEmbeddings(
-    model="gemini-embedding-001"
-)
+    ##creating the embeddings
+    embeddings = GoogleGenerativeAIEmbeddings(
+        model="gemini-embedding-001"
+    )
 
-##creating the vectorstore
-vector_db = InMemoryVectorStore.from_documents(
-    documents=docs, embedding=embeddings
-)
+    ##creating the vectorstore
+    vector_db = InMemoryVectorStore.from_documents(
+        documents=docs, embedding=embeddings
+    )
 
-## creating the agent - tool llm prompt
-llm=ChatGroq(model="openai/gpt-oss-20b")
+    ## creating the agent - tool llm prompt
+    llm=ChatGroq(model="openai/gpt-oss-20b")
 
-@tool
-def retrieve_context(query:str):
+    @tool
+    def retrieve_context(query:str):
 
-    """ Retrieves relevant context from the vector store based on the query. """
-    context=""
+        """ Retrieves relevant context from the vector store based on the query. """
+        context=""
 
-    docs=vector_db.similarity_search(query=query,k=3)
-    for doc in docs:
-        context+=doc.page_content+ "\n"
+        docs=vector_db.similarity_search(query=query,k=3)
+        for doc in docs:
+            context+=doc.page_content+ "\n"
 
-    return context
-
-
-system_prompt = """You are a medical assistant. You will be provided with a query and relevant context from a medical report. Use the context to answer the query accurately and concisely. If the context does not contain enough information, respond with 'Insufficient information in the context to answer the query.'"""
+        return context
 
 
-memory=InMemorySaver()
+    system_prompt = """You are a medical assistant. You will be provided with a query and relevant context from a medical report. Use the context to answer the query accurately and concisely. If the context does not contain enough information, respond with 'Insufficient information in the context to answer the query.'"""
 
-agent=create_agent(
-    model=llm,
-    tools=[retrieve_context],
-    system_prompt=system_prompt,
-    checkpointer=memory
-)
 
-while True:
-    query=input("Enter your query: ")
-    if query.lower() in ["exit", "quit"]:
-        print("Exiting the agent. Goodbye!")
-        break
-    response=agent.invoke({"messages":[{"role":"user","content":query}]},
-                          {"configurable":{"thread_id":1}})
-    result=response["messages"][-1].content
-    print(f"Agent response: {result}")
+    memory=InMemorySaver()
+
+    agent=create_agent(
+        model=llm,
+        tools=[retrieve_context],
+        system_prompt=system_prompt,
+        checkpointer=memory
+    )
+
+# while True:
+#     query=input("Enter your query: ")
+#     if query.lower() in ["exit", "quit"]:
+#         print("Exiting the agent. Goodbye!")
+#         break
+#     response=agent.invoke({"messages":[{"role":"user","content":query}]},
+#                           {"configurable":{"thread_id":1}})
+#     result=response["messages"][-1].content
+#     print(f"Agent response: {result}")
+
+
+### Upload ui
+if not st.session_state.document_uploaded:
+    uploaded=st.file_uploader(label="Upload a PDF document", type=["pdf"],accept_multiple_files=True)
+    if uploaded:
+        with st.spinner("Processing the document..."):
+            path="./doc_files/"
+            for file in uploaded:
+                with open(path+file.name,"wb") as f:
+                    f.write(file.getvalue())
+
+
+
+
+## Chat ui
