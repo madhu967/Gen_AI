@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 load_dotenv()  
 
-from langchain_community.document_loaders import PyPDFDirectoryLoader, PyPDFLoader,PyPdfDirectoryLoader
+from langchain_community.document_loaders import PyPDFDirectoryLoader, PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_google_genai import ChatGoogleGenerativeAI,GoogleGenerativeAIEmbeddings
 from langchain_groq import ChatGroq
@@ -9,6 +9,7 @@ from langchain_community.vectorstores import InMemoryVectorStore
 from langchain.agents import create_agent
 from langchain.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
+import os
 import streamlit as st
 
 ### data in st session
@@ -98,6 +99,7 @@ if not st.session_state.document_uploaded:
     if uploaded:
         with st.spinner("Processing the document..."):
             path="./doc_files/"
+            os.makedirs(path, exist_ok=True)
             for file in uploaded:
                 with open(path+file.name,"wb") as f:
                     f.write(file.getvalue())
@@ -109,4 +111,16 @@ if not st.session_state.document_uploaded:
 
 ## Chat ui
 if st.session_state.document_uploaded and st.session_state.agent:
+    for message in st.session_state.messages:
+        if message["role"]=="user":
+            st.chat_message("user").markdown(message["content"])
+        else:
+            st.chat_message("assistant").markdown(message["content"])
     query=st.chat_input("Ask a question about the uploaded document:")
+    if query:
+        st.session_state.messages.append({"role":"user","content":query})
+        st.chat_message("user").markdown(query)
+        response=st.session_state.agent.invoke({"messages":[{"role":"user","content":query}]},
+                                              {"configurable":{"thread_id":1}})
+        answer=response["messages"][-1].content
+        st.chat_message("assistant").markdown(answer)
