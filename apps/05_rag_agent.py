@@ -42,5 +42,9 @@ def retrieve_context(query:str):
     docs=vector_db.similarity_search(query=query,k=3)
     for doc in docs:
         context+=doc.page_content+ "\n"
-        
+
     return context
+
+
+system_prompt = """You are a medical assistant. You will be provided with a query and relevant context from a medical report. Use the context to answer the query accurately and concisely. If the context does not contain enough information, respond with 'Insufficient information in the context to answer the query.'"""
+
