@@ -108,3 +108,5 @@ if not st.session_state.document_uploaded:
 
 
 ## Chat ui
+if st.session_state.document_uploaded and st.session_state.agent:
+    query=st.chat_input("Ask a question about the uploaded document:")
