@@ -18,6 +18,7 @@ docs=loader.load()
 splitter=RecursiveCharacterTextSplitter(chunk_size=1000,chunk_overlap=200)
 docs=splitter.split_documents(documents=docs)
 
+
 ##creating the embeddings
 embeddings = GoogleGenerativeAIEmbeddings(
     model="gemini-embedding-001"
