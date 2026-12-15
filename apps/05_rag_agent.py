@@ -13,6 +13,7 @@ loader=PyPDFLoader("../data/medical_report.pdf")
 docs=loader.load()
 
 
+
 ##splitting the documents into chunks
 splitter=RecursiveCharacterTextSplitter(chunk_size=1000,chunk_overlap=200)
 docs=splitter.split_documents(documents=docs)
