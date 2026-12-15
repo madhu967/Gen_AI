@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 load_dotenv()  
 
-from langchain_community.document_loaders import PyPDFLoader
+from langchain_community.document_loaders import PyPDFDirectoryLoader, PyPDFLoader,PyPdfDirectoryLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_google_genai import ChatGoogleGenerativeAI,GoogleGenerativeAIEmbeddings
 from langchain_groq import ChatGroq
@@ -29,7 +29,7 @@ if "messages" not in st.session_state:
 def process_document(path):
 
     ##loading the documents
-    loader=PyPDFLoader("../data/medical_report.pdf")
+    loader=PyPDFDirectoryLoader(path)
     docs=loader.load()
 
 
@@ -77,6 +77,10 @@ def process_document(path):
         checkpointer=memory
     )
 
+    st.session_state.agent = agent
+    st.session_state.document_uploaded = True
+    
+
 # while True:
 #     query=input("Enter your query: ")
 #     if query.lower() in ["exit", "quit"]:
@@ -97,6 +101,8 @@ if not st.session_state.document_uploaded:
             for file in uploaded:
                 with open(path+file.name,"wb") as f:
                     f.write(file.getvalue())
+            process_document(path)
+            st.rerun()
 
 
 
