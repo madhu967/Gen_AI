@@ -7,3 +7,18 @@ from langchain_google_genai import ChatGoogleGenerativeAI,GoogleGenerativeAIEmbe
 from langchain_community.vectorstores import InMemoryVectorStore
 from langchain.agents import creat_agent
 from langchain.tools import tool
+
+##loading the documents
+loader=PyPDFLoader("../data/medical_report.pdf")
+docs=loader.load()
+
+
+##splitting the documents into chunks
+splitter=RecursiveCharacterTextSplitter(chunk_size=1000,chunk_overlap=200)
+docs=splitter.split_documents(documents=docs)
+
+##creating the embeddings
+embeddings = GoogleGenerativeAIEmbeddings(
+    model="gemini-embedding-001"
+)
+
