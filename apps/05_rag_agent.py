@@ -58,3 +58,11 @@ agent=create_agent(
     system_prompt=system_prompt,
     checkpointer=memory
 )
+
+while True:
+    query=input("Enter your query: ")
+    if query.lower() in ["exit", "quit"]:
+        break
+    response=agent.invoke({"messages":[{"role":"user","content":query}]})
+    result=response["messages"][-1].content
+    print(f"Agent response: {result}")
