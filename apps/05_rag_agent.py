@@ -32,3 +32,15 @@ vector_db = InMemoryVectorStore.from_documents(
 
 ## creating the agent - tool llm prompt
 llm=ChatGroq(model="openai/gpt-oss-20b")
+
+@tool
+def retrieve_context(query:str):
+
+    """ Retrieves relevant context from the vector store based on the query. """
+    context=""
+
+    docs=vector_db.similarity_search(query=query,k=3)
+    for doc in docs:
+        context+=doc.page_content+ "\n"
+        
+    return context
