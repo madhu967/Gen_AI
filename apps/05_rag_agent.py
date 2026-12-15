@@ -6,8 +6,9 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_google_genai import ChatGoogleGenerativeAI,GoogleGenerativeAIEmbeddings
 from langchain_groq import ChatGroq
 from langchain_community.vectorstores import InMemoryVectorStore
-from langchain.agents import creat_agent
+from langchain.agents import creat_agent, create_agent
 from langchain.tools import tool
+from langgraph.checkpoint.memory import InMemorySaver
 
 ##loading the documents
 loader=PyPDFLoader("../data/medical_report.pdf")
@@ -48,3 +49,12 @@ def retrieve_context(query:str):
 
 system_prompt = """You are a medical assistant. You will be provided with a query and relevant context from a medical report. Use the context to answer the query accurately and concisely. If the context does not contain enough information, respond with 'Insufficient information in the context to answer the query.'"""
 
+
+memory=InMemorySaver()
+
+agent=create_agent(
+    model=llm,
+    tools=[retrieve_context],
+    system_prompt=system_prompt,
+    checkpointer=memory
+)
