@@ -4,7 +4,7 @@ from pydantic import BaseModel
 class BlogState(BaseModel):
     ###User Inputs
     topic:str=""
-    audience:str=""
+    audience:str="general readers"
 
     ##Research Output
     research:str=""
