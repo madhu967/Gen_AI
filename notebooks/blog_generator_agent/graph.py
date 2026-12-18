@@ -123,7 +123,7 @@ def route_after_draft_review(state:BlogState)->Literal["edit","writer"]:
         return "writer"
     else:
         # If approved, route to the editor node
-        return "editor"
+        return "edit"
 
 
 ### Build and complie the graph

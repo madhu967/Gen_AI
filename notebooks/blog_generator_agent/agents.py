@@ -60,6 +60,8 @@ def writer_agent(llm:ChatGroq,topic:str,audience:str,research:str="",feedback:st
 
     chain=WRITER_PROMPT | llm
 
+    print(revision_hints)
+
     result=chain.invoke({
         "topic":topic,
         "audience":audience,
