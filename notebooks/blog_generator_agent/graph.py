@@ -1,7 +1,7 @@
 from langgraph.graph import StateGraph,START, END
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import interrupt,Command
-
+from typing import Literal
 from state import BlogState
 from agents import researcher_agent, writer_agent,get_llm,editor_agent
 
@@ -107,3 +107,48 @@ def editor_node(state:BlogState):
     )
     state.final=final
     return state
+
+
+### Conditional Edges
+def route_after_research_review(state:BlogState):
+    if state.research_feedback:
+        # If feedback is provided, route back to the researcher node for revision
+        return "research"
+    else:
+        # If approved, route to the writer node
+        return "writer"
+
+def route_after_draft_review(state:BlogState)->Literal["edit","writer"]:
+    if state.draft_feedback and state.revision_count < MAX_REVISIONS:
+        # If feedback is provided, route back to the writer node for revision
+        return "writer"
+    else:
+        # If approved, route to the editor node
+        return "editor"
+
+
+### Build and complie the graph
+def build_blog_graph():
+    builder=StateGraph(BlogState)
+
+    builder.add_node("research",research_node)
+    builder.add_node("review_research",human_review_research_node)
+    builder.add_node("writer",writer_node)
+    builder.add_node("review_draft",human_review_draft_node)
+    builder.add_node("edit",editor_node)
+
+    builder.add_edge(START,"research")
+    builder.add_edge("research","review_research")
+    builder.add_conditional_edges("review_research",route_after_research_review,
+                                  {"research":"research",
+                                   "writer":"writer"
+                                  })
+    builder.add_edge("writer","review_draft")
+    builder.add_conditional_edges("review_draft",route_after_draft_review,
+                                  {"writer":"writer",
+                                   "edit":"edit"
+                                  })
+    builder.add_edge("edit",END)
+
+    GRAPH=builder.compile(checkpointer=InMemorySaver())
+    return GRAPH
