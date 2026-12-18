@@ -24,7 +24,6 @@ def research_node(state:BlogState):
         feedback=state.research_feedback
     )
     state.research=research_data
-    state.revision_feedback=""
     return state
 
 
@@ -105,7 +104,7 @@ def editor_node(state:BlogState):
         topic=state.topic,
         draft=state.draft
     )
-    state.final=final
+    state.final_blog=final
     return state
 
 
